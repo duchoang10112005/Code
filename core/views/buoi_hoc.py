@@ -38,10 +38,12 @@ def danh_sach(request):
     form = LocBuoiForm(request.GET or None)
     thang = timezone.localdate().replace(day=1)
     trang_thai = loai = ""
+    sap_xep = "moi"
     if form.is_valid():
         thang = form.cleaned_data["thang"] or thang
         trang_thai = form.cleaned_data["trang_thai"]
         loai = form.cleaned_data["loai"]
+        sap_xep = form.cleaned_data["sap_xep"] or "moi"
     elif not request.GET:
         form = LocBuoiForm(initial={"thang": thang})
     den = date(thang.year + (thang.month == 12), thang.month % 12 + 1, 1)
@@ -51,6 +53,8 @@ def danh_sach(request):
         trong_thang = trong_thang.filter(trang_thai=trang_thai)
     if loai:
         trong_thang = trong_thang.filter(loai=loai)
+    if sap_xep != "cu":
+        trong_thang = trong_thang.order_by("-bat_dau")  # mặc định: buổi gần nhất ở trên đầu
     now = timezone.now()
     cho_xac_nhan = [b for b in goc.filter(trang_thai=TT.DA_LEN_LICH, bat_dau__lte=now).order_by("bat_dau")
                     if b.cho_xac_nhan]
@@ -59,6 +63,7 @@ def danh_sach(request):
         "ds": [{"b": b, "nhan": dv.nhan_buoi(b), "tt": b.trang_thai_hien_thi} for b in trong_thang],
         "thang_truoc": (thang - timedelta(days=1)).replace(day=1), "thang_sau": den, "trang_thai": trang_thai,
         "ds_trang_thai": BuoiHoc.TrangThai.choices, "loai": loai, "ds_loai": BuoiHoc.Loai.choices,
+        "sap_xep": sap_xep,
         "cho_xac_nhan": cho_xac_nhan,
         "sap_toi": goc.filter(trang_thai__in=BuoiHoc.TRANG_THAI_CHIEM_CHO, bat_dau__gt=now).order_by("bat_dau")[:10],
         "co_lop": bool(dv.khoa_co_the_xep(u) or dv.yeu_cau_co_the_hoc_thu(u)),

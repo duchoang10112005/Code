@@ -581,3 +581,5 @@ class LocBuoiForm(BootstrapMixin, forms.Form):
                                    choices=[("", "Mọi trạng thái")] + list(BuoiHoc.TrangThai.choices))
     loai = forms.ChoiceField(label="Loại buổi", required=False,
                              choices=[("", "Mọi loại buổi")] + list(BuoiHoc.Loai.choices))
+    sap_xep = forms.ChoiceField(label="Sắp xếp", required=False,
+                                choices=[("moi", "Gần nhất trước"), ("cu", "Cũ nhất trước")])

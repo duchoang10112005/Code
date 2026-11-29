@@ -234,3 +234,17 @@ class DuLieuZoomNgoaiKhungTest(NgoaiLe):
         that = {"url": "u2", "phut": 88, "bat_dau": (b.bat_dau - timedelta(minutes=8)).isoformat()}
         gia_lap = {"url": "u3", "phut": 0, "bat_dau": ""}
         self.assertEqual(loc_doan_trong_khung(b, [thu, that, gia_lap]), [that, gia_lap])
+
+
+class SapXepBuoiTest(NgoaiLe):
+    """Trang Buổi học của gia sư: mặc định buổi gần nhất ở trên đầu, có thể đổi sang cũ nhất trước."""
+
+    def test_thu_tu_mac_dinh_va_dao_nguoc(self):
+        self.dang_nhap(self.gs2)
+        r = self.client.get(reverse("buoi_cua_toi"))
+        ngay = [d["b"].bat_dau for d in r.context["ds"]]
+        self.assertEqual(ngay, sorted(ngay, reverse=True))
+        r = self.client.get(reverse("buoi_cua_toi"), {"sap_xep": "cu"})
+        ngay = [d["b"].bat_dau for d in r.context["ds"]]
+        self.assertEqual(ngay, sorted(ngay))
+        self.assertContains(r, 'name="sap_xep"')
