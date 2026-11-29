@@ -220,6 +220,9 @@ class XinMoLaiTest(DuLieu):
     def test_trang_chi_tiet_cac_trang_thai_khong_loi(self):
         self.dang_nhap(self.gs)
         b1 = dv.tao_buoi_chinh_thuc(self.gs, self.khoa, gio_dia_phuong(ngay_sau=3))
-        self.assertContains(self.client.get(reverse("buoi_chi_tiet", args=[b1.pk])), "Báo hủy")
+        r1 = self.client.get(reverse("buoi_chi_tiet", args=[b1.pk]))
+        self.assertContains(r1, "Báo hủy")
+        self.assertNotContains(r1, "minutes")
+        self.assertContains(r1, "Zoom tự mở lúc")
         b2 = self.tu_huy()
         self.assertContains(self.client.get(reverse("buoi_chi_tiet", args=[b2.pk])), "Xin mở lại")

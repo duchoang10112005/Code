@@ -141,7 +141,7 @@
     </div>
     {% endif %}
     {% if buoi.trang_thai == 'DA_LEN_LICH' and buoi.ket_thuc > now %}
-    <div class="row sm muted" style="padding:10px 20px;border-top:1px solid #EEF0F5"><i class="bi bi-info-circle"></i>Zoom tự mở trước giờ học {{ mo_luc|timeuntil:buoi.bat_dau }} và tự đóng sau giờ kết thúc 5 phút.
+    <div class="row sm muted" style="padding:10px 20px;border-top:1px solid #EEF0F5"><i class="bi bi-info-circle"></i>Zoom tự mở lúc {{ mo_luc|date:"H:i" }} (trước giờ học) và tự đóng sau giờ kết thúc 5 phút.
       {% if da_mo_phong %}<a class="btn pri sm" style="margin-left:auto" href="{% url 'buoi_mo_phong' buoi.pk %}" target="_blank" rel="noopener"><i class="bi bi-camera-video"></i>Mở phòng Zoom</a>{% endif %}</div>
     {% endif %}
     {% endif %}
