@@ -183,7 +183,7 @@ class LocLoaiBuoiTest(NgoaiLe):
         r = self.client.get(reverse("buoi_cua_toi"), {"loai": "HOC_THU"})
         self.assertEqual(r.status_code, 200)
         self.assertTrue(all(d["b"].loai == "HOC_THU" for d in r.context["ds"]))
-        self.assertContains(r, 'name="loai"')
+        self.assertContains(r, 'loai=HOC_THU')
         r = self.client.get(reverse("buoi_cua_toi"), {"loai": "CHINH_THUC"})
         self.assertTrue(all(d["b"].loai == "CHINH_THUC" for d in r.context["ds"]))
 
@@ -247,4 +247,18 @@ class SapXepBuoiTest(NgoaiLe):
         r = self.client.get(reverse("buoi_cua_toi"), {"sap_xep": "cu"})
         ngay = [d["b"].bat_dau for d in r.context["ds"]]
         self.assertEqual(ngay, sorted(ngay))
-        self.assertContains(r, 'name="sap_xep"')
+        self.assertContains(r, 'sap_xep=moi')
+
+
+class NutBoLocBuoiTest(NgoaiLe):
+    """Các ô lọc / sắp xếp gộp vào một nút "Bộ lọc" xổ xuống; vẫn lọc đúng theo query."""
+
+    def test_mot_nut_bo_loc_va_dem_so_loc(self):
+        self.dang_nhap(self.gs2)
+        r = self.client.get(reverse("buoi_cua_toi"))
+        self.assertContains(r, 'data-mo-menu="mn-loc"')
+        self.assertNotContains(r, '<select name="loai"')
+        self.assertFalse(r.context["so_loc"])
+        r = self.client.get(reverse("buoi_cua_toi"), {"loai": "HOC_THU", "sap_xep": "cu"})
+        self.assertEqual(r.context["so_loc"], 2)
+        self.assertContains(r, "Xóa bộ lọc")
